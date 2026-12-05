@@ -1,0 +1,75 @@
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.HashSet;
+
+
+public class Day05p1 {
+
+	static int applyOp(String op, int input) {
+	    int output = 0;
+
+	    switch (op) {
+		case String s when s.contains("->") -> {
+			output = Integer.parseInt(
+			String.valueOf(input).replace(op.charAt(1), op.charAt(4)));
+		}
+		case "[oct]" -> {
+			output = Integer.parseInt(Integer.toOctalString(input));
+		}
+		case "[bksp]" -> {
+			output = input / 10;
+		}
+		default -> {
+			if (op.charAt(1) == '*') {
+				output = input * Integer.parseInt(op.substring(2, 3));
+			} else if (op.charAt(1) == '/') {
+				output = input / Integer.parseInt(op.substring(2, 3));
+			} else {
+				output = input * 10 + Integer.parseInt(op.substring(1, 2));
+			}
+		}
+	}
+
+	    return output;
+	}
+
+	static void combineNTimes(String[] ops, int n, int curr, Set<Integer> ans) {
+		ans.add(curr);
+
+		if (n == 3) {
+			return;
+		}
+
+		for (int i = 0; i < ops.length; i++) {
+			String op = ops[i];
+			int newVal = applyOp(ops[i], curr);
+			combineNTimes(ops, n + 1, newVal, ans);
+		}
+	}
+
+	static Set<Integer> getPermutations(String[] ops) {
+		Set<Integer> permutations = new HashSet<>();
+		combineNTimes(ops, 0, 0, permutations);
+
+		return permutations;
+	}
+
+	public static void main(String[] args) {
+
+		try {
+			String line = Files.readString(Path.of(args[0])).trim();
+
+			String[] ops = line.split("\s");
+
+			Set<Integer> permutations = getPermutations(ops);
+
+			int ans = permutations.stream().reduce(0, Integer::sum);
+
+			System.out.println(ans);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+}
